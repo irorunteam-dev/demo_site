@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ìròrùn - Ease Your Discovery</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #f8f9fa 0%, #fff5f0 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .star-rating {
+            color: #f59e0b;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px rgba(251, 146, 60, 0.3);
+        }
+        
+        .review-card {
+            background: white;
+            border-left: 4px solid #fb923c;
+        }
+        
+        .business-badge {
+            background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+        }
+        
+        .nav-shadow {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .hero-text {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            line-height: 1.2;
+        }
+        
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Mock Data
+        const mockBusinesses = [
+            {
+                id: 1,
+                name: "Mama Risi's Kitchen",
+                category: "Restaurant",
+                rating: 4.8,
+                reviews: 127,
+                distance: "0.5 km",
+                image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=300&fit=crop",
+                description: "Authentic local cuisine with love and tradition",
+                address: "12 Agbaakin Street, Ogbomoso",
+                products: [
+                    { id: 1, name: "Jollof Rice Special", price: "₦1,500", image: "https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=300&h=300&fit=crop" },
+                    { id: 2, name: "Amala & Ewedu", price: "₦1,200", image: "https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=300&h=300&fit=crop" }
+                ]
+            },
+            {
+                id: 2,
+                name: "TechHub Electronics",
+                category: "Electronics",
+                rating: 4.6,
+                reviews: 89,
+                distance: "1.2 km",
+                image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&h=300&fit=crop",
+                description: "Quality electronics and gadgets at great prices",
+                address: "45 Ilorin Road, Ogbomoso",
+                products: [
+                    { id: 3, name: "Wireless Earbuds", price: "₦8,500", image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=300&h=300&fit=crop" },
+                    { id: 4, name: "Power Bank 20000mAh", price: "₦12,000", image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=300&h=300&fit=crop" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Fashion Forward Boutique",
+                category: "Fashion",
+                rating: 4.9,
+                reviews: 156,
+                distance: "0.8 km",
+                image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=300&fit=crop",
+                description: "Trendy African fashion and accessories",
+                address: "23 Takie Square, Ogbomoso",
+                products: [
+                    { id: 5, name: "Ankara Dress", price: "₦15,000", image: "https://images.unsplash.com/photo-1617019114583-affb34d1b3cd?w=300&h=300&fit=crop" },
+                    { id: 6, name: "Adire Fabric", price: "₦6,500", image: "https://images.unsplash.com/photo-1618932260643-eee4a2f652a6?w=300&h=300&fit=crop" }
+                ]
+            },
+            {
+                id: 4,
+                name: "Fresh Farms Grocery",
+                category: "Grocery",
+                rating: 4.7,
+                reviews: 203,
+                distance: "1.5 km",
+                image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&h=300&fit=crop",
+                description: "Fresh produce delivered daily from local farms",
+                address: "67 Market Road, Ogbomoso",
+                products: [
+                    { id: 7, name: "Fresh Tomatoes (1kg)", price: "₦800", image: "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=300&h=300&fit=crop" },
+                    { id: 8, name: "Organic Vegetables Bundle", price: "₦2,500", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=300&h=300&fit=crop" }
+                ]
+            }
+        ];
+        
+        const mockReviews = [
+            { id: 1, user: "Adebayo O.", avatar: "AO", rating: 5, comment: "Amazing service! The jollof rice was incredible. Will definitely come back.", date: "2 days ago" },
+            { id: 2, user: "Folake I.", avatar: "FI", rating: 4, comment: "Great atmosphere and friendly staff. Food was delicious.", date: "1 week ago" },
+            { id: 3, user: "Tunde M.", avatar: "TM", rating: 5, comment: "Best local restaurant in Ogbomoso. Highly recommend!", date: "2 weeks ago" }
+        ];
+        
+        // Navigation Component
+        const Navigation = ({ currentView, setCurrentView, userType, setUserType, favorites }) => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            
+            return (
+                <nav className="bg-white nav-shadow sticky top-0 z-50">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex justify-between items-center h-16">
+                            <div className="flex items-center cursor-pointer" onClick={() => setCurrentView('landing')}>
+                                <div className="text-2xl font-bold bg-gradient-to-r from-orange-500 to-blue-600 bg-clip-text text-transparent">
+                                    Ìròrùn
+                                </div>
+                                <span className="ml-2 text-sm text-gray-600 hidden sm:block">Ease Your Discovery</span>
+                            </div>
+                            
+                            <div className="hidden md:flex items-center space-x-4">
+                                <button onClick={() => setCurrentView('explore')} className="text-gray-700 hover:text-orange-600 px-3 py-2 rounded-md smooth-transition">
+                                    Explore
+                                </button>
+                                <button onClick={() => setCurrentView('about')} className="text-gray-700 hover:text-orange-600 px-3 py-2 rounded-md smooth-transition">
+                                    About
+                                </button>
+                                
+                                {userType === 'guest' ? (
+                                    <>
+                                        <button onClick={() => setCurrentView('login')} className="text-gray-700 hover:text-orange-600 px-3 py-2 rounded-md smooth-transition">
+                                            Login
+                                        </button>
+                                        <button onClick={() => setCurrentView('signup')} className="btn-primary text-white px-4 py-2 rounded-lg font-medium">
+                                            Sign Up
+                                        </button>
+                                    </>
+                                ) : userType === 'user' ? (
+                                    <>
+                                        <button onClick={() => setCurrentView('user-dashboard')} className="text-gray-700 hover:text-orange-600 px-3 py-2 rounded-md smooth-transition">
+                                            Dashboard
+                                        </button>
+                                        <button onClick={() => setCurrentView('favorites')} className="relative text-gray-700 hover:text-orange-600 px-3 py-2 rounded-md smooth-transition">
+                                            Favorites
+                                            {favorites.length > 0 && (
+                                                <span className="absolute -top-1 -right-1 bg-orange-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                                                    {favorites.length}
+                                                </span>
+                                            )}
+                                        </button>
+                                        <button onClick={() => setCurrentView('user-profile')} className="bg-blue-100 text-blue-700 px-4 py-2 rounded-lg font-medium hover:bg-blue-200 smooth-transition">
+                                            Profile
+                                        </button>
+                                        <button onClick={() => { setUserType('guest'); setCurrentView('landing'); }} className="bg-red-100 text-red-700 px-4 py-2 rounded-lg font-medium hover:bg-red-200 smooth-transition">
+                                            Logout
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button onClick={() => setCurrentView('business-dashboard')} className="text-gray-700 hover:text-orange-600 px-3 py-2 rounded-md smooth-transition">
+                                            Dashboard
+                                        </button>
+                                        <button onClick={() => setCurrentView('business-profile')} className="bg-orange-100 text-orange-700 px-4 py-2 rounded-lg font-medium hover:bg-orange-200 smooth-transition">
+                                            Business
+                                        </button>
+                                        <button onClick={() => { setUserType('guest'); setCurrentView('landing'); }} className="bg-red-100 text-red-700 px-4 py-2 rounded-lg font-medium hover:bg-red-200 smooth-transition">
+                                            Logout
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                            
+                            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden text-gray-700">
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    {isMenuOpen && (
+                        <div className="md:hidden bg-white border-t">
+                            <div className="px-2 pt-2 pb-3 space-y-1">
+                                <button onClick={() => { setCurrentView('explore'); setIsMenuOpen(false); }} className="block w-full text-left text-gray-700 hover:bg-green-50 px-3 py-2 rounded-md">
+                                    Explore
+                                </button>
+                                <button onClick={() => { setCurrentView('about'); setIsMenuOpen(false); }} className="block w-full text-left text-gray-700 hover:bg-green-50 px-3 py-2 rounded-md">
+                                    About
+                                </button>
+                                {userType === 'guest' && (
+                                    <>
+                                        <button onClick={() => { setCurrentView('login'); setIsMenuOpen(false); }} className="block w-full text-left text-gray-700 hover:bg-green-50 px-3 py-2 rounded-md">
+                                            Login
+                                        </button>
+                                        <button onClick={() => { setCurrentView('signup'); setIsMenuOpen(false); }} className="block w-full text-left bg-green-600 text-white px-3 py-2 rounded-md">
+                                            Sign Up
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+        
+        // Star Rating Component
+        const StarRating = ({ rating, size = 'sm' }) => {
+            const stars = [];
+            for (let i = 1; i <= 5; i++) {
+                stars.push(
+                    <span key={i} className={`star-rating ${size === 'lg' ? 'text-xl' : 'text-sm'}`}>
+                        {i <= Math.floor(rating) ? '★' : i - rating < 1 ? '★' : '☆'}
+                    </span>
+                );
+            }
+            return <div className="flex items-center">{stars}</div>;
+        };
+        
+        // Business Card Component
+        const BusinessCard = ({ business, onClick }) => {
+            return (
+                <div onClick={onClick} className="bg-white rounded-2xl overflow-hidden card-hover cursor-pointer border border-gray-100">
+                    <div className="relative h-48 overflow-hidden">
+                        <img src={business.image} alt={business.name} className="w-full h-full object-cover" />
+                        <div className="absolute top-3 right-3 bg-white px-3 py-1 rounded-full text-sm font-medium text-gray-700">
+                            {business.distance}
+                        </div>
+                    </div>
+                    <div className="p-5">
+                        <div className="flex items-start justify-between mb-2">
+                            <h3 className="text-lg font-semibold text-gray-900">{business.name}</h3>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-3">{business.category}</p>
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-2">
+                                <StarRating rating={business.rating} />
+                                <span className="text-sm font-medium text-gray-700">{business.rating}</span>
+                                <span className="text-sm text-gray-500">({business.reviews})</span>
+                            </div>
+                            <button className="text-green-600 hover:text-green-700 smooth-transition">
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Landing Page
+        const LandingPage = ({ setCurrentView, setSelectedBusiness }) => {
+            return (
+                <div className="gradient-bg min-h-screen">
+                    {/* Hero Section */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+                        <div className="text-center mb-16">
+                            <h1 className="hero-text font-bold text-gray-900 mb-6">
+                                Ease your discovery<br />
+                                <span className="bg-gradient-to-r from-orange-500 to-blue-600 bg-clip-text text-transparent">
+                                    we see you, and now everyone will too
+                                </span>
+                            </h1>
+                            <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                                Ìròrùn helps you discover trusted local businesses and products near you in Ogbomoso
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                                <button onClick={() => setCurrentView('explore')} className="btn-primary text-white px-8 py-4 rounded-xl font-semibold text-lg w-full sm:w-auto">
+                                    Explore Nearby
+                                </button>
+                                <button onClick={() => setCurrentView('business-register')} className="btn-secondary text-white px-8 py-4 rounded-xl font-semibold text-lg w-full sm:w-auto">
+                                    Register Your Business
+                                </button>
+                            </div>
+                        </div>
+                        
+                        {/* Top Rated Businesses */}
+                        <div className="mb-16">
+                            <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Top-Rated Local Businesses</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {mockBusinesses.map(business => (
+                                    <BusinessCard 
+                                        key={business.id} 
+                                        business={business}
+                                        onClick={() => {
+                                            setSelectedBusiness(business);
+                                            setCurrentView('business-detail');
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                        
+                        {/* How It Works */}
+                        <div className="bg-white rounded-3xl p-8 lg:p-12 mb-16">
+                            <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">How rrn Works</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                <div className="text-center">
+                                    <div className="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                                        <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                    </div>
+                                    <h3 className="text-xl font-semibold text-gray-900 mb-3">Find</h3>
+                                    <p className="text-gray-600">Search and discover trusted local businesses near you</p>
+                                </div>
+                                <div className="text-center">
+                                    <div className="w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                                        <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                        </svg>
+                                    </div>
+                                    <h3 className="text-xl font-semibold text-gray-900 mb-3">Review</h3>
+                                    <p className="text-gray-600">Read authentic reviews from real customers</p>
+                                </div>
+                                <div className="text-center">
+                                    <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                                        <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                    </div>
+                                    <h3 className="text-xl font-semibold text-gray-900 mb-3">Connect</h3>
+                                    <p className="text-gray-600">Connect directly with businesses you trust</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Footer */}
+                    <footer className="bg-gray-900 text-white py-12">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                                <div>
+                                    <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-orange-400 to-blue-400 bg-clip-text text-transparent">Ìròrùn</h3>
+                                    <p className="text-gray-400">Ease your discovery of local businesses</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold mb-4">Quick Links</h4>
+                                    <ul className="space-y-2 text-gray-400">
+                                        <li><button onClick={() => setCurrentView('about')} className="hover:text-white smooth-transition">About Ìròrùn</button></li>
+                                        <li><button onClick={() => setCurrentView('business-register')} className="hover:text-white smooth-transition">For Businesses</button></li>
+                                        <li><button onClick={() => setCurrentView('login')} className="hover:text-white smooth-transition">Login</button></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold mb-4">Categories</h4>
+                                    <ul className="space-y-2 text-gray-400">
+                                        <li className="hover:text-white smooth-transition cursor-pointer">Restaurants</li>
+                                        <li className="hover:text-white smooth-transition cursor-pointer">Electronics</li>
+                                        <li className="hover:text-white smooth-transition cursor-pointer">Fashion</li>
+                                        <li className="hover:text-white smooth-transition cursor-pointer">Grocery</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold mb-4">Contact</h4>
+                                    <p className="text-gray-400 mb-4">Ogbomoso, Oyo State</p>
+                                    <div className="flex space-x-4">
+                                        <button className="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-orange-600 smooth-transition">
+                                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                                        </button>
+                                        <button className="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-blue-600 smooth-transition">
+                                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                                        </button>
+                                        <button className="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-orange-600 smooth-transition">
+                                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                                <p>&copy; 2025 Ìròrùn. Making local discovery effortless.</p>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+        
+        // User Sign Up
+        const SignUpPage = ({ setCurrentView, setUserType }) => {
+            const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (formData.password === formData.confirmPassword) {
+                    setUserType('user');
+                    setCurrentView('user-dashboard');
+                }
+            };
+            
+            return (
+                <div className="gradient-bg min-h-screen flex items-center justify-center px-4 py-12">
+                    <div className="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md">
+                        <h2 className="text-3xl font-bold text-gray-900 mb-2 text-center">Join Ìròrùn</h2>
+                        <p className="text-gray-600 mb-8 text-center">Start discovering local businesses</p>
+                        
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                <input 
+                                    type="text" 
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none smooth-transition" 
+                                    placeholder="Enter your name"
+                                    required
+                                />
+                            </div>
+                            
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input 
+                                    type="email" 
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none smooth-transition" 
+                                    placeholder="your@email.com"
+                                    required
+                                />
+                            </div>
+                            
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                <input 
+                                    type="password" 
+                                    value={formData.password}
+                                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none smooth-transition" 
+                                    placeholder="Create a password"
+                                    required
+                                />
+                            </div>
+                            
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                                <input 
+                                    type="password" 
+                                    value={formData.confirmPassword}
+                                    onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none smooth-transition" 
+                                    placeholder="Confirm your password"
+                                    required
+                                />
+                            </div>
+                            
+                            <button type="submit" className="w-full btn-primary text-white py-3 rounded-xl font-semibold">
+                                Create Account
+                            </button>
+                        </form>
+                        
+                        <div className="mt-6 text-center">
+                            <button onClick={() => { setUserType('user'); setCurrentView('user-dashboard'); }} className="text-gray-600 hover:text-gray-900 smooth-transition">
+                                Continue as Guest
+                            </button>
+                        </div>
+                        
+                        <p className="mt-6 text-center text-gray-600">
+                            Already have an account?
+                            <button onClick={() => setCurrentView('login')} className="text-green-600 font-medium ml-1 hover:text-green-700">
+                                Login
+                            </button>
+                        </p>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Login Page
+        const LoginPage = ({ setCurrentView, setUserType }) => {
+            const [formData, setFormData] = useState({ email: '', password: '' });
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setUserType('user');
+                setCurrentView('user-dashboard');
+            };
+            
+            return (
+                <div className="gradient-bg min-h-screen flex items-center justify-center px-4 py-12">
+                    <div className="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md">
+                        <h2 className="text-3xl font-bold text-gray-900 mb-2 text-center">Welcome Back</h2>
+                        <p className="text-gray-600 mb-8 text-center">Login to continue your discovery</p>
+                        
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input 
+                                    type="email" 
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none smooth-transition" 
+                                    placeholder="your@email.com"
+                                    required
+                                />
+                            </div>
+                            
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                <input 
+                                    type="password" 
+                                    value={formData.password}
+                                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none smooth-transition" 
+                                    placeholder="Enter your password"
+                                    required
+                                />
+                            </div>
+                            
+                            <button type="submit" className="w-full btn-primary text-white py-3 rounded-xl font-semibold">
+                                Login
+                            </button>
+                        </form>
+                        
+                        <p className="mt-6 text-center text-gray-600">
+                            Don't have an account?
+                            <button onClick={() => setCurrentView('signup')} className="text-green-600 font-medium ml-1 hover:text-green-700">
+                                Sign Up
+                            </button>
+                        </p>
+                        
+                        <div className="mt-6 text-center">
+                            <button onClick={() => setCurrentView('business-register')} className="text-orange-600 hover:text-orange-700 font-medium smooth-transition">
+                                Register as Business
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // User Dashboard
+        const UserDashboard = ({ setCurrentView, setSelectedBusiness }) => {
+            const [searchQuery, setSearchQuery] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('All');
+            
+            const categories = ['All', 'Restaurant', 'Electronics', 'Fashion', 'Grocery'];
+            
+            const filteredBusinesses = mockBusinesses.filter(business => {
+                const matchesSearch = business.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                    business.category.toLowerCase().includes(searchQuery.toLowerCase());
+                const matchesCategory = selectedCategory === 'All' || business.category === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+            
+            return (
+                <div className="gradient-bg min-h-screen pb-12">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        {/* Welcome Banner */}
+                        <div className="bg-gradient-to-r from-orange-500 to-blue-600 rounded-3xl p-8 mb-8 text-white">
+                            <h1 className="text-3xl font-bold mb-2">Welcome back!</h1>
+                            <p className="text-orange-50">Discover amazing local businesses near you</p>
+                        </div>
+                        
+                        {/* Search Bar */}
+                        <div className="bg-white rounded-2xl shadow-sm p-4 mb-6">
+                            <div className="flex items-center space-x-3">
+                                <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input 
+                                    type="text" 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search by name, product, or category..." 
+                                    className="flex-1 outline-none text-gray-700"
+                                />
+                            </div>
+                        </div>
+                        
+                        {/* Category Filter */}
+                        <div className="flex space-x-3 mb-8 overflow-x-auto pb-2">
+                            {categories.map(category => (
+                                <button 
+                                    key={category}
+                                    onClick={() => setSelectedCategory(category)}
+                                    className={`px-6 py-2 rounded-full font-medium whitespace-nowrap smooth-transition ${
+                                        selectedCategory === category 
+                                            ? 'bg-orange-600 text-white' 
+                                            : 'bg-white text-gray-700 hover:bg-gray-50'
+                                    }`}
+                                >
+                                    {category}
+                                </button>
+                            ))}
+                        </div>
+                        
+                        {/* Businesses Grid */}
+                        <div>
+                            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+                                {selectedCategory === 'All' ? 'All Businesses' : `${selectedCategory} Businesses`} ({filteredBusinesses.length})
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {filteredBusinesses.map(business => (
+                                    <BusinessCard 
+                                        key={business.id} 
+                                        business={business}
+                                        onClick={() => {
+                                            setSelectedBusiness(business);
+                                            setCurrentView('business-detail');
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Business Detail Page
+        const BusinessDetailPage = ({ business, setCurrentView, setSelectedProduct }) => {
+            const [activeTab, setActiveTab] = useState('about');
+            
+            return (
+                <div className="gradient-bg min-h-screen pb-12">
+                    {/* Hero Banner */}
+                    <div className="relative h-64 md:h-80 bg-gray-900">
+                        <img src={business.image} alt={business.name} className="w-full h-full object-cover opacity-80" />
+                        <button onClick={() => setCurrentView('user-dashboard')} className="absolute top-6 left-6 bg-white rounded-full p-3 hover:bg-gray-100 smooth-transition">
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                        {/* Business Info Card */}
+                        <div className="bg-white rounded-3xl shadow-lg p-6 md:p-8 -mt-16 relative mb-8">
+                            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                                <div className="mb-4 md:mb-0">
+                                    <h1 className="text-3xl font-bold text-gray-900 mb-2">{business.name}</h1>
+                                    <p className="text-lg text-gray-600 mb-3">{business.category}</p>
+                                    <div className="flex items-center space-x-4">
+                                        <div className="flex items-center space-x-2">
+                                            <StarRating rating={business.rating} size="lg" />
+                                            <span className="text-xl font-bold text-gray-900">{business.rating}</span>
+                                            <span className="text-gray-600">({business.reviews} reviews)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex space-x-3">
+                                    <button className="p-3 bg-blue-100 text-blue-600 rounded-xl hover:bg-blue-200 smooth-transition">
+                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                        </svg>
+                                    </button>
+                                    <button className="p-3 bg-orange-100 text-orange-600 rounded-xl hover:bg-orange-200 smooth-transition">
+                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            {/* Tabs */}
+                            <div className="border-b border-gray-200 mb-6">
+                                <div className="flex space-x-8">
+                                    {['about', 'products', 'reviews'].map(tab => (
+                                        <button 
+                                            key={tab}
+                                            onClick={() => setActiveTab(tab)}
+                                            className={`pb-4 font-medium capitalize smooth-transition ${
+                                                activeTab === tab 
+                                                    ? 'text-green-600 border-b-2 border-green-600' 
+                                                    : 'text-gray-600 hover:text-gray-900'
+                                            }`}
+                                        >
+                                            {tab}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            {/* Tab Content */}
+                            {activeTab === 'about' && (
+                                <div>
+                                    <p className="text-gray-700 mb-6">{business.description}</p>
+                                    <div className="space-y-4">
+                                        <div className="flex items-start space-x-3">
+                                            <svg className="w-6 h-6 text-orange-600 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            </svg>
+                                            <div>
+                                                <p className="font-medium text-gray-900">Address</p>
+                                                <p className="text-gray-600">{business.address}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-start space-x-3">
+                                            <svg className="w-6 h-6 text-blue-600 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                            </svg>
+                                            <div>
+                                                <p className="font-medium text-gray-900">Distance</p>
+                                                <p className="text-gray-600">{business.distance} away from you</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button className="mt-6 btn-primary text-white px-6 py-3 rounded-xl font-medium w-full md:w-auto">
+                                        View on Map
+                                    </button>
+                                </div>
+                            )}
+                            
+                            {activeTab === 'products' && (
+                                <div className="product-grid">
+                                    {business.products.map(product => (
+                                        <div 
+                                            key={product.id}
+                                            onClick={() => {
+                                                setSelectedProduct(product);
+                                                setCurrentView('product-detail');
+                                            }}
+                                            className="bg-gray-50 rounded-2xl overflow-hidden card-hover cursor-pointer"
+                                        >
+                                            <img src={product.image} alt={product.name} className="w-full h-48 object-cover" />
+                                            <div className="p-4">
+                                                <h3 className="font-semibold text-gray-900 mb-2">{product.name}</h3>
+                                                <p className="text-xl font-bold text-green-600">{product.price}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                            
+                            {activeTab === 'reviews' && (
+                                <div>
+                                    <div className="space-y-4">
+                                        {mockReviews.map(review => (
+                                            <div key={review.id} className="review-card rounded-2xl p-5">
+                                                <div className="flex items-start space-x-4">
+                                                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center font-semibold text-green-700">
+                                                        {review.avatar}
+                                                    </div>
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center justify-between mb-2">
+                                                            <h4 className="font-semibold text-gray-900">{review.user}</h4>
+                                                            <span className="text-sm text-gray-500">{review.date}</span>
+                                                        </div>
+                                                        <StarRating rating={review.rating} />
+                                                        <p className="text-gray-700 mt-3">{review.comment}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    
+                                    {/* Add Review */}
+                                    <div className="bg-gray-50 rounded-2xl p-5 mt-6">
+                                        <h3 className="font-semibold text-gray-900 mb-4">Add Your Review</h3>
+                                        <textarea 
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none resize-none"
+                                            rows="4"
+                                            placeholder="Share your experience..."
+                                        ></textarea>
+                                        <button className="mt-4 btn-primary text-white px-6 py-2 rounded-xl font-medium">
+                                            Submit Review
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Product Detail Page
+        const ProductDetailPage = ({ product, setCurrentView, addToFavorites }) => {
+            const handleAddToFavorites = () => {
+                addToFavorites(product);
+                alert('Product added to favorites!');
+            };
+            
+            return (
+                <div className="gradient-bg min-h-screen pb-12">
+                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <button 
+                            onClick={() => setCurrentView('business-detail')}
+                            className="flex items-center space-x-2 text-gray-700 hover:text-gray-900 mb-6 smooth-transition"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            <span>Back to Business</span>
+                        </button>
+                        
+                        <div className="bg-white rounded-3xl shadow-lg overflow-hidden">
+                            <img src={product.image} alt={product.name} className="w-full h-96 object-cover" />
+                            
+                            <div className="p-8">
+                                <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
+                                <p className="text-4xl font-bold text-orange-600 mb-6">{product.price}</p>
+                                <p className="text-gray-700 mb-8">
+                                    High-quality product available now. Contact the business directly for more details and to place your order.
+                                </p>
+                                
+                                <div className="flex space-x-4">
+                                    <button onClick={handleAddToFavorites} className="flex-1 btn-secondary text-white py-4 rounded-xl font-semibold">
+                                        Add to Favorites
+                                    </button>
+                                    <button className="flex-1 btn-primary text-white py-4 rounded-xl font-semibold">
+                                        Contact Seller
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // User Profile Page
+        const UserProfilePage = ({ setCurrentView }) => {
+            const [formData, setFormData] = useState({
+                name: 'John Doe',
+                email: 'john@example.com',
+                phone: '+234 801 234 5678',
+                location: 'Ogbomoso, Oyo State'
+            });
+            
+            return (
+                <div className="gradient-bg min-h-screen pb-12">
+                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <h1 className="text-3xl font-bold text-gray-900 mb-8">My Profile</h1>
+                        
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            {/* Profile Sidebar */}
+                            <div className="lg:col-span-1">
+                                <div className="bg-white rounded-3xl p-6 text-center">
+                                    <div className="w-24 h-24 bg-gradient-to-br from-orange-400 to-blue-400 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-3xl font-bold">
+                                        JD
+                                    </div>
+                                    <h3 className="text-xl font-bold text-gray-900 mb-1">{formData.name}</h3>
+                                    <p className="text-gray-600 mb-4">{formData.email}</p>
+                                    <button className="btn-primary text-white px-6 py-2 rounded-xl font-medium w-full">
+                                        Change Photo
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            {/* Profile Form */}
+                            <div className="lg:col-span-2">
+                                <div className="bg-white rounded-3xl p-8">
+                                    <h2 className="text-2xl font-bold text-gray-900 mb-6">Personal Information</h2>
+                                    
+                                    <form className="space-y-5">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.name}
+                                                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
+                                            />
+                                        </div>
+                                        
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                            <input 
+                                                type="email" 
+                                                value={formData.email}
+                                                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
+                                            />
+                                        </div>
+                                        
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                                            <input 
+                                                type="tel" 
+                                                value={formData.phone}
+                                                onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
+                                            />
+                                        </div>
+                                        
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.location}
+                                                onChange={(e) => setFormData({...formData, location: e.target.value})}
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
+                                            />
+                                        </div>
+                                        
+                                        <button type="submit" className="btn-primary text-white px-8 py-3 rounded-xl font-semibold">
+                                            Save Changes
+                                        </button>
+                                    </form>
+                                </div>
+                                
+                                {/* My Reviews */}
+                                <div className="bg-white rounded-3xl p-8 mt-6">
+                                    <h2 className="text-2xl font-bold text-gray-900 mb-6">My Reviews</h2>
+                                    <div className="space-y-4">
+                                        {mockReviews.slice(0, 2).map(review => (
+                                            <div key={review.id} className="border-l-4 border-orange-600 bg-gray-50 rounded-xl p-4">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <StarRating rating={review.rating} />
+                                                    <span className="text-sm text-gray-500">{review.date}</span>
+                                                </div>
+                                                <p className="text-gray-700">{review.comment}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                
+                                {/* Favorite Businesses */}
+                                <div className="bg-white rounded-3xl p-8 mt-6">
+                                    <h2 className="text-2xl font-bold text-gray-900 mb-6">Favorite Businesses</h2>
+                                    <div className="space-y-3">
+                                        {mockBusinesses.slice(0, 3).map(business => (
+                                            <div key={business.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 smooth-transition cursor-pointer">
+                                                <div className="flex items-center space-x-4">
+                                                    <img src={business.image} alt={business.name} className="w-16 h-16 rounded-xl object-cover" />
+                                                    <div>
+                                                        <h4 className="font-semibold text-gray-900">{business.name}</h4>
+                                                        <p className="text-sm text-gray-600">{business.category}</p>
+                                                    </div>
+                                                </div>
+                                                <StarRating rating={business.rating} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Business Registration
+        const BusinessRegisterPage = ({ setCurrentView, setUserType }) => {
+            const [formData, setFormData] = useState({
+                businessName: '',
+                email: '',
+                password: '',
+                phone: '',
+                category: '',
+                address: '',
+                description: ''
+            });
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setUserType('business');
+                setCurrentView('business-dashboard');
+            };
+            
+            return (
+                <div className="gradient-bg min-h-screen py-12 px-4">
+                    <div className="max-w-3xl mx-auto">
+                        <div className="text-center mb-8">
+                            <h1 className="text-4xl font-bold text-gray-900 mb-3">Join Ìròrùn</h1>
+                            <p className="text-xl text-gray-600">Get your business seen by everyone</p>
+                        </div>
+                        
+                        <div className="bg-white rounded-3xl shadow-xl p-8">
+                            <form onSubmit={handleSubmit} className="space-y-5">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Business Name</label>
+                                        <input 
+                                            type="text" 
+                                            value={formData.businessName}
+                                            onChange={(e) => setFormData({...formData, businessName: e.target.value})}
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                        <select 
+                                            value={formData.category}
+                                            onChange={(e) => setFormData({...formData, category: e.target.value})}
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                            required
+                                        >
+                                            <option value="">Select category</option>
+                                            <option value="Restaurant">Restaurant</option>
+                                            <option value="Electronics">Electronics</option>
+                                            <option value="Fashion">Fashion</option>
+                                            <option value="Grocery">Grocery</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                        <input 
+                                            type="email" 
+                                            value={formData.email}
+                                            onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                        <input 
+                                            type="tel" 
+                                            value={formData.phone}
+                                            onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                    <input 
+                                        type="password" 
+                                        value={formData.password}
+                                        onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                        required
+                                    />
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Business Address</label>
+                                    <input 
+                                        type="text" 
+                                        value={formData.address}
+                                        onChange={(e) => setFormData({...formData, address: e.target.value})}
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                        required
+                                    />
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Short Description</label>
+                                    <textarea 
+                                        value={formData.description}
+                                        onChange={(e) => setFormData({...formData, description: e.target.value})}
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none resize-none"
+                                        rows="3"
+                                        required
+                                    ></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Business Logo</label>
+                                    <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-orange-500 smooth-transition cursor-pointer">
+                                        <svg className="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                        </svg>
+                                        <p className="text-gray-600">Click to upload logo</p>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" className="w-full btn-secondary text-white py-4 rounded-xl font-semibold text-lg">
+                                    Register Business
+                                </button>
+                            </form>
+                            
+                            <p className="mt-6 text-center text-gray-600">
+                                Already registered?
+                                <button onClick={() => setCurrentView('login')} className="text-orange-600 font-medium ml-1 hover:text-orange-700">
+                                    Login
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Business Dashboard
+        const BusinessDashboard = ({ setCurrentView }) => {
+            const [sidebarOpen, setSidebarOpen] = useState(false);
+            const [activePage, setActivePage] = useState('overview');
+            
+            const stats = [
+                { label: 'Total Products', value: '24', icon: '📦', color: 'from-blue-400 to-blue-600' },
+                { label: 'Total Reviews', value: '127', icon: '⭐', color: 'from-orange-400 to-orange-600' },
+                { label: 'Average Rating', value: '4.8', icon: '💫', color: 'from-blue-500 to-orange-500' },
+                { label: 'Views This Month', value: '1,432', icon: '👁️', color: 'from-orange-500 to-blue-500' }
+            ];
+            
+            return (
+                <div className="flex h-screen bg-gray-50">
+                    {/* Sidebar */}
+                    <div className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:static inset-y-0 left-0 w-64 bg-white shadow-lg z-50 smooth-transition`}>
+                        <div className="p-6 border-b">
+                            <h2 className="text-2xl font-bold bg-gradient-to-r from-orange-500 to-blue-600 bg-clip-text text-transparent">Ìròrùn</h2>
+                            <p className="text-sm text-gray-600 mt-1">Business Dashboard</p>
+                            <button onClick={() => setCurrentView('landing')} className="mt-3 w-full bg-red-100 text-red-700 px-4 py-2 rounded-lg font-medium hover:bg-red-200 smooth-transition text-sm">
+                                Logout
+                            </button>
+                        </div>
+                        
+                        <nav className="p-4">
+                            {[
+                                { id: 'overview', label: 'Overview', icon: '📊' },
+                                { id: 'products', label: 'Products', icon: '📦' },
+                                { id: 'reviews', label: 'Reviews', icon: '⭐' },
+                                { id: 'profile', label: 'Profile', icon: '⚙️' }
+                            ].map(item => (
+                                <button 
+                                    key={item.id}
+                                    onClick={() => setActivePage(item.id)}
+                                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl mb-2 smooth-transition ${
+                                        activePage === item.id 
+                                            ? 'bg-orange-100 text-orange-700 font-medium' 
+                                            : 'text-gray-700 hover:bg-gray-100'
+                                    }`}
+                                >
+                                    <span className="text-xl">{item.icon}</span>
+                                    <span>{item.label}</span>
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
+                    
+                    {/* Main Content */}
+                    <div className="flex-1 overflow-auto">
+                        {/* Top Bar */}
+                        <div className="bg-white shadow-sm p-4 flex items-center justify-between sticky top-0 z-40">
+                            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="md:hidden p-2 hover:bg-gray-100 rounded-lg">
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                            </button>
+                            <h1 className="text-2xl font-bold text-gray-900 capitalize">{activePage}</h1>
+                            <button onClick={() => setCurrentView('landing')} className="text-gray-600 hover:text-gray-900">
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div className="p-6">
+                            {activePage === 'overview' && (
+                                <>
+                                    {/* Stats Grid */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                                        {stats.map((stat, index) => (
+                                            <div key={index} className="bg-white rounded-2xl p-6 shadow-sm card-hover">
+                                                <div className={`w-12 h-12 bg-gradient-to-br ${stat.color} rounded-xl flex items-center justify-center text-2xl mb-4`}>
+                                                    {stat.icon}
+                                                </div>
+                                                <p className="text-gray-600 text-sm mb-1">{stat.label}</p>
+                                                <p className="text-3xl font-bold text-gray-900">{stat.value}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    
+                                    {/* Recent Activity */}
+                                    <div className="bg-white rounded-2xl p-6 shadow-sm">
+                                        <h3 className="text-xl font-bold text-gray-900 mb-4">Recent Activity</h3>
+                                        <div className="space-y-4">
+                                            {[
+                                                { action: 'New review received', user: 'Adebayo O.', time: '2 hours ago', type: 'review' },
+                                                { action: 'Product viewed', user: '15 users', time: '5 hours ago', type: 'view' },
+                                                { action: 'Profile updated', user: 'You', time: '1 day ago', type: 'update' }
+                                            ].map((activity, index) => (
+                                                <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                                                    <div className="flex items-center space-x-4">
+                                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                                            activity.type === 'review' ? 'bg-orange-100 text-orange-600' :
+                                                            activity.type === 'view' ? 'bg-blue-100 text-blue-600' :
+                                                            'bg-gray-200 text-gray-600'
+                                                        }`}>
+                                                            {activity.type === 'review' ? '⭐' : activity.type === 'view' ? '👁️' : '✏️'}
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-medium text-gray-900">{activity.action}</p>
+                                                            <p className="text-sm text-gray-600">{activity.user}</p>
+                                                        </div>
+                                                    </div>
+                                                    <span className="text-sm text-gray-500">{activity.time}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                            
+                            {activePage === 'products' && (
+                                <>
+                                    <div className="flex justify-between items-center mb-6">
+                                        <p className="text-gray-600">Manage your products and inventory</p>
+                                        <button className="btn-secondary text-white px-6 py-3 rounded-xl font-medium">
+                                            Add Product
+                                        </button>
+                                    </div>
+                                    
+                                    <div className="product-grid">
+                                        {mockBusinesses[0].products.concat(mockBusinesses[1].products).map(product => (
+                                            <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm card-hover">
+                                                <img src={product.image} alt={product.name} className="w-full h-48 object-cover" />
+                                                <div className="p-5">
+                                                    <h3 className="font-semibold text-gray-900 mb-2">{product.name}</h3>
+                                                    <p className="text-xl font-bold text-orange-600 mb-4">{product.price}</p>
+                                                    <div className="flex space-x-2">
+                                                        <button className="flex-1 bg-orange-100 text-orange-600 py-2 rounded-lg hover:bg-orange-200 smooth-transition">
+                                                            Edit
+                                                        </button>
+                                                        <button className="flex-1 bg-red-100 text-red-600 py-2 rounded-lg hover:bg-red-200 smooth-transition">
+                                                            Delete
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </>
+                            )}
+                            
+                            {activePage === 'reviews' && (
+                                <div className="space-y-4">
+                                    {mockReviews.map(review => (
+                                        <div key={review.id} className="bg-white rounded-2xl p-6 shadow-sm">
+                                            <div className="flex items-start justify-between mb-4">
+                                                <div className="flex items-center space-x-4">
+                                                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center font-semibold text-orange-700">
+                                                        {review.avatar}
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="font-semibold text-gray-900">{review.user}</h4>
+                                                        <StarRating rating={review.rating} />
+                                                    </div>
+                                                </div>
+                                                <span className="text-sm text-gray-500">{review.date}</span>
+                                            </div>
+                                            <p className="text-gray-700 mb-4">{review.comment}</p>
+                                            <button className="text-orange-600 hover:text-orange-700 font-medium smooth-transition">
+                                                Reply to Review
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                            
+                            {activePage === 'profile' && (
+                                <div className="bg-white rounded-2xl p-8 shadow-sm">
+                                    <h3 className="text-2xl font-bold text-gray-900 mb-6">Business Profile</h3>
+                                    
+                                    <form className="space-y-5">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">Business Name</label>
+                                            <input 
+                                                type="text" 
+                                                defaultValue="Mama Risi's Kitchen"
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                            />
+                                        </div>
+                                        
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                            <textarea 
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none resize-none"
+                                                rows="4"
+                                                defaultValue="Authentic local cuisine with love and tradition"
+                                            ></textarea>
+                                        </div>
+                                        
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                                <input 
+                                                    type="email" 
+                                                    defaultValue="mama@risikitchen.com"
+                                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                                />
+                                            </div>
+                                            
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                                                <input 
+                                                    type="tel" 
+                                                    defaultValue="+234 803 456 7890"
+                                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                                />
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                            <input 
+                                                type="text" 
+                                                defaultValue="12 Agbaakin Street, Ogbomoso"
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                            />
+                                        </div>
+                                        
+                                        <button type="submit" className="btn-secondary text-white px-8 py-3 rounded-xl font-semibold">
+                                            Save Changes
+                                        </button>
+                                    </form>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Favorites Page
+        const FavoritesPage = ({ favorites, removeFromFavorites, setCurrentView }) => {
+            const total = favorites.reduce((sum, item) => {
+                const price = parseFloat(item.price.replace('₦', '').replace(',', ''));
+                return sum + price;
+            }, 0);
+            
+            return (
+                <div className="gradient-bg min-h-screen pb-12">
+                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <h1 className="text-3xl font-bold text-gray-900 mb-8">My Favorites</h1>
+                        
+                        {favorites.length === 0 ? (
+                            <div className="bg-white rounded-3xl p-12 text-center">
+                                <svg className="w-24 h-24 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                                <h2 className="text-2xl font-bold text-gray-900 mb-2">No favorites yet</h2>
+                                <p className="text-gray-600 mb-6">Start adding products to your favorites!</p>
+                                <button onClick={() => setCurrentView('user-dashboard')} className="btn-primary text-white px-6 py-3 rounded-xl font-semibold">
+                                    Browse Products
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                <div className="lg:col-span-2 space-y-4">
+                                    {favorites.map((item, index) => (
+                                        <div key={index} className="bg-white rounded-2xl p-6 shadow-sm flex items-center space-x-6">
+                                            <img src={item.image} alt={item.name} className="w-24 h-24 rounded-xl object-cover" />
+                                            <div className="flex-1">
+                                                <h3 className="text-lg font-semibold text-gray-900 mb-1">{item.name}</h3>
+                                                <p className="text-2xl font-bold text-orange-600">{item.price}</p>
+                                            </div>
+                                            <button onClick={() => removeFromFavorites(index)} className="p-3 bg-red-100 text-red-600 rounded-xl hover:bg-red-200 smooth-transition">
+                                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                                
+                                <div className="lg:col-span-1">
+                                    <div className="bg-white rounded-2xl p-6 shadow-sm sticky top-24">
+                                        <h2 className="text-xl font-bold text-gray-900 mb-4">Order Summary</h2>
+                                        <div className="space-y-3 mb-6">
+                                            <div className="flex justify-between text-gray-600">
+                                                <span>Items ({favorites.length})</span>
+                                                <span>₦{total.toLocaleString()}</span>
+                                            </div>
+                                            <div className="border-t pt-3 flex justify-between text-lg font-bold text-gray-900">
+                                                <span>Total</span>
+                                                <span className="text-orange-600">₦{total.toLocaleString()}</span>
+                                            </div>
+                                        </div>
+                                        <button onClick={() => setCurrentView('checkout')} className="w-full btn-secondary text-white py-4 rounded-xl font-semibold">
+                                            Proceed to Checkout
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+        
+        // Checkout Page
+        const CheckoutPage = ({ favorites, setCurrentView }) => {
+            const [paymentMethod, setPaymentMethod] = useState('card');
+            const [formData, setFormData] = useState({
+                fullName: '',
+                email: '',
+                phone: '',
+                address: '',
+                cardNumber: '',
+                cardExpiry: '',
+                cardCVV: '',
+                accountNumber: '',
+                bankName: ''
+            });
+            
+            const total = favorites.reduce((sum, item) => {
+                const price = parseFloat(item.price.replace('₦', '').replace(',', ''));
+                return sum + price;
+            }, 0);
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setCurrentView('invoice');
+            };
+            
+            return (
+                <div className="gradient-bg min-h-screen pb-12">
+                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <button onClick={() => setCurrentView('favorites')} className="flex items-center space-x-2 text-gray-700 hover:text-gray-900 mb-6 smooth-transition">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            <span>Back to Favorites</span>
+                        </button>
+                        
+                        <h1 className="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
+                        
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div className="lg:col-span-2">
+                                <form onSubmit={handleSubmit} className="space-y-6">
+                                    {/* Contact Information */}
+                                    <div className="bg-white rounded-2xl p-6 shadow-sm">
+                                        <h2 className="text-xl font-bold text-gray-900 mb-4">Contact Information</h2>
+                                        <div className="space-y-4">
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                                <input 
+                                                    type="text"
+                                                    value={formData.fullName}
+                                                    onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                                    <input 
+                                                        type="email"
+                                                        value={formData.email}
+                                                        onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                                        required
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                                                    <input 
+                                                        type="tel"
+                                                        value={formData.phone}
+                                                        onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                                        required
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-2">Delivery Address</label>
+                                                <textarea 
+                                                    value={formData.address}
+                                                    onChange={(e) => setFormData({...formData, address: e.target.value})}
+                                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none resize-none"
+                                                    rows="3"
+                                                    required
+                                                ></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    {/* Payment Method */}
+                                    <div className="bg-white rounded-2xl p-6 shadow-sm">
+                                        <h2 className="text-xl font-bold text-gray-900 mb-4">Payment Method</h2>
+                                        <div className="flex space-x-4 mb-6">
+                                            <button 
+                                                type="button"
+                                                onClick={() => setPaymentMethod('card')}
+                                                className={`flex-1 py-3 rounded-xl font-medium smooth-transition ${
+                                                    paymentMethod === 'card' 
+                                                        ? 'bg-orange-600 text-white' 
+                                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                                }`}
+                                            >
+                                                Card Payment
+                                            </button>
+                                            <button 
+                                                type="button"
+                                                onClick={() => setPaymentMethod('transfer')}
+                                                className={`flex-1 py-3 rounded-xl font-medium smooth-transition ${
+                                                    paymentMethod === 'transfer' 
+                                                        ? 'bg-orange-600 text-white' 
+                                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                                }`}
+                                            >
+                                                Bank Transfer
+                                            </button>
+                                        </div>
+                                        
+                                        {paymentMethod === 'card' ? (
+                                            <div className="space-y-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-2">Card Number</label>
+                                                    <input 
+                                                        type="text"
+                                                        value={formData.cardNumber}
+                                                        onChange={(e) => setFormData({...formData, cardNumber: e.target.value})}
+                                                        placeholder="1234 5678 9012 3456"
+                                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                                        required={paymentMethod === 'card'}
+                                                    />
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 mb-2">Expiry Date</label>
+                                                        <input 
+                                                            type="text"
+                                                            value={formData.cardExpiry}
+                                                            onChange={(e) => setFormData({...formData, cardExpiry: e.target.value})}
+                                                            placeholder="MM/YY"
+                                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                                            required={paymentMethod === 'card'}
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 mb-2">CVV</label>
+                                                        <input 
+                                                            type="text"
+                                                            value={formData.cardCVV}
+                                                            onChange={(e) => setFormData({...formData, cardCVV: e.target.value})}
+                                                            placeholder="123"
+                                                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none"
+                                                            required={paymentMethod === 'card'}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-4">
+                                                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                                                    <p className="text-sm text-blue-900 font-medium mb-3">Transfer to:</p>
+                                                    <div className="space-y-2">
+                                                        <div>
+                                                            <p className="text-xs text-blue-800">Account Number</p>
+                                                            <p className="text-lg font-bold text-blue-900">0123456789</p>
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-xs text-blue-800">Bank Name</p>
+                                                            <p className="text-sm font-semibold text-blue-900">First Bank of Nigeria</p>
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-xs text-blue-800">Account Name</p>
+                                                            <p className="text-sm font-semibold text-blue-900">Ìròrùn Payments</p>
+                                                        </div>
+                                                        <div className="bg-orange-100 border border-orange-300 rounded-lg p-3 mt-3">
+                                                            <p className="text-xs text-orange-800 font-medium">⏱️ Complete transfer within 30 minutes</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                                                    <p className="text-sm font-medium text-gray-700 mb-2">After making the transfer:</p>
+                                                    <ol className="text-sm text-gray-600 space-y-1 list-decimal list-inside">
+                                                        <li>Click "Complete Payment" below</li>
+                                                        <li>Wait for payment confirmation</li>
+                                                        <li>You'll receive your invoice automatically</li>
+                                                    </ol>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                    
+                                    <button type="submit" className="w-full btn-secondary text-white py-4 rounded-xl font-semibold text-lg">
+                                        Complete Payment - ₦{total.toLocaleString()}
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            {/* Order Summary */}
+                            <div className="lg:col-span-1">
+                                <div className="bg-white rounded-2xl p-6 shadow-sm sticky top-24">
+                                    <h2 className="text-xl font-bold text-gray-900 mb-4">Order Summary</h2>
+                                    <div className="space-y-3 mb-4 max-h-64 overflow-y-auto">
+                                        {favorites.map((item, index) => (
+                                            <div key={index} className="flex items-center space-x-3 pb-3 border-b">
+                                                <img src={item.image} alt={item.name} className="w-12 h-12 rounded-lg object-cover" />
+                                                <div className="flex-1">
+                                                    <p className="text-sm font-medium text-gray-900">{item.name}</p>
+                                                    <p className="text-sm text-orange-600 font-semibold">{item.price}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="border-t pt-4 space-y-2">
+                                        <div className="flex justify-between text-gray-600">
+                                            <span>Subtotal</span>
+                                            <span>₦{total.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between text-gray-600">
+                                            <span>Delivery</span>
+                                            <span>₦500</span>
+                                        </div>
+                                        <div className="flex justify-between text-lg font-bold text-gray-900 pt-2 border-t">
+                                            <span>Total</span>
+                                            <span className="text-orange-600">₦{(total + 500).toLocaleString()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Invoice Page
+        const InvoicePage = ({ favorites, setCurrentView }) => {
+            const invoiceNumber = `INV-${Date.now().toString().slice(-8)}`;
+            const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            
+            const subtotal = favorites.reduce((sum, item) => {
+                const price = parseFloat(item.price.replace('₦', '').replace(',', ''));
+                return sum + price;
+            }, 0);
+            const delivery = 500;
+            const total = subtotal + delivery;
+            
+            return (
+                <div className="gradient-bg min-h-screen pb-12">
+                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <div className="bg-white rounded-3xl shadow-lg p-8 md:p-12">
+                            {/* Success Message */}
+                            <div className="text-center mb-8">
+                                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                <h1 className="text-3xl font-bold text-gray-900 mb-2">Payment Successful!</h1>
+                                <p className="text-gray-600">Your order has been confirmed and is being processed</p>
+                            </div>
+                            
+                            {/* Invoice Header */}
+                            <div className="border-b border-gray-200 pb-6 mb-6">
+                                <div className="flex justify-between items-start mb-4">
+                                    <div>
+                                        <h2 className="text-3xl font-bold bg-gradient-to-r from-orange-500 to-blue-600 bg-clip-text text-transparent mb-2">Ìròrùn</h2>
+                                        <p className="text-sm text-gray-600">Ogbomoso, Oyo State</p>
+                                        <p className="text-sm text-gray-600">info@irorun.com</p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-sm text-gray-600">Invoice Number</p>
+                                        <p className="text-xl font-bold text-gray-900">{invoiceNumber}</p>
+                                        <p className="text-sm text-gray-600 mt-2">{date}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {/* Items Table */}
+                            <div className="mb-6">
+                                <h3 className="text-lg font-bold text-gray-900 mb-4">Order Items</h3>
+                                <div className="space-y-3">
+                                    {favorites.map((item, index) => (
+                                        <div key={index} className="flex justify-between items-center py-3 border-b border-gray-100">
+                                            <div className="flex items-center space-x-4">
+                                                <img src={item.image} alt={item.name} className="w-16 h-16 rounded-lg object-cover" />
+                                                <div>
+                                                    <p className="font-medium text-gray-900">{item.name}</p>
+                                                    <p className="text-sm text-gray-600">Qty: 1</p>
+                                                </div>
+                                            </div>
+                                            <p className="font-semibold text-gray-900">{item.price}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            {/* Totals */}
+                            <div className="bg-gray-50 rounded-2xl p-6 mb-6">
+                                <div className="space-y-3">
+                                    <div className="flex justify-between text-gray-600">
+                                        <span>Subtotal</span>
+                                        <span>₦{subtotal.toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                        <span>Delivery Fee</span>
+                                        <span>₦{delivery.toLocaleString()}</span>
+                                    </div>
+                                    <div className="border-t border-gray-300 pt-3 flex justify-between text-xl font-bold text-gray-900">
+                                        <span>Total Paid</span>
+                                        <span className="text-orange-600">₦{total.toLocaleString()}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {/* Payment Status */}
+                            <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
+                                <div className="flex items-center space-x-3">
+                                    <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div>
+                                        <p className="font-semibold text-green-900">Payment Confirmed</p>
+                                        <p className="text-sm text-green-800">Your order will be delivered within 2-3 business days</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {/* Actions */}
+                            <div className="flex flex-col sm:flex-row gap-4">
+                                <button onClick={() => window.print()} className="flex-1 btn-primary text-white py-3 rounded-xl font-semibold">
+                                    Print Invoice
+                                </button>
+                                <button onClick={() => setCurrentView('user-dashboard')} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-200 smooth-transition">
+                                    Continue Shopping
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Main App Component
+        const App = () => {
+            const [currentView, setCurrentView] = useState('landing');
+            const [userType, setUserType] = useState('guest');
+            const [selectedBusiness, setSelectedBusiness] = useState(mockBusinesses[0]);
+            const [selectedProduct, setSelectedProduct] = useState(null);
+            // Pre-populate favorites with sample products for testing
+            const [favorites, setFavorites] = useState([
+                mockBusinesses[0].products[0],
+                mockBusinesses[1].products[0],
+                mockBusinesses[2].products[0]
+            ]);
+            
+            const addToFavorites = (product) => {
+                if (!favorites.find(item => item.id === product.id)) {
+                    setFavorites([...favorites, product]);
+                }
+            };
+            
+            const removeFromFavorites = (index) => {
+                setFavorites(favorites.filter((_, i) => i !== index));
+            };
+            
+            return (
+                <div>
+                    {currentView !== 'business-dashboard' && (
+                        <Navigation 
+                            currentView={currentView}
+                            setCurrentView={setCurrentView}
+                            userType={userType}
+                            setUserType={setUserType}
+                            favorites={favorites}
+                        />
+                    )}
+                    
+                    {currentView === 'landing' && (
+                        <LandingPage 
+                            setCurrentView={setCurrentView}
+                            setSelectedBusiness={setSelectedBusiness}
+                        />
+                    )}
+                    
+                    {currentView === 'signup' && (
+                        <SignUpPage 
+                            setCurrentView={setCurrentView}
+                            setUserType={setUserType}
+                        />
+                    )}
+                    
+                    {currentView === 'login' && (
+                        <LoginPage 
+                            setCurrentView={setCurrentView}
+                            setUserType={setUserType}
+                        />
+                    )}
+                    
+                    {currentView === 'user-dashboard' && (
+                        <UserDashboard 
+                            setCurrentView={setCurrentView}
+                            setSelectedBusiness={setSelectedBusiness}
+                        />
+                    )}
+                    
+                    {currentView === 'business-detail' && (
+                        <BusinessDetailPage 
+                            business={selectedBusiness}
+                            setCurrentView={setCurrentView}
+                            setSelectedProduct={setSelectedProduct}
+                        />
+                    )}
+                    
+                    {currentView === 'product-detail' && (
+                        <ProductDetailPage 
+                            product={selectedProduct}
+                            setCurrentView={setCurrentView}
+                            addToFavorites={addToFavorites}
+                        />
+                    )}
+                    
+                    {currentView === 'favorites' && (
+                        <FavoritesPage 
+                            favorites={favorites}
+                            removeFromFavorites={removeFromFavorites}
+                            setCurrentView={setCurrentView}
+                        />
+                    )}
+                    
+                    {currentView === 'checkout' && (
+                        <CheckoutPage 
+                            favorites={favorites}
+                            setCurrentView={setCurrentView}
+                        />
+                    )}
+                    
+                    {currentView === 'invoice' && (
+                        <InvoicePage 
+                            favorites={favorites}
+                            setCurrentView={setCurrentView}
+                        />
+                    )}
+                    
+                    {currentView === 'user-profile' && (
+                        <UserProfilePage 
+                            setCurrentView={setCurrentView}
+                        />
+                    )}
+                    
+                    {currentView === 'business-register' && (
+                        <BusinessRegisterPage 
+                            setCurrentView={setCurrentView}
+                            setUserType={setUserType}
+                        />
+                    )}
+                    
+                    {currentView === 'business-dashboard' && (
+                        <BusinessDashboard 
+                            setCurrentView={setCurrentView}
+                        />
+                    )}
+                    
+                    {currentView === 'explore' && (
+                        <UserDashboard 
+                            setCurrentView={setCurrentView}
+                            setSelectedBusiness={setSelectedBusiness}
+                        />
+                    )}
+                    
+                    {currentView === 'about' && (
+                        <div className="gradient-bg min-h-screen py-16 px-4">
+                            <div className="max-w-4xl mx-auto bg-white rounded-3xl p-12">
+                                <h1 className="text-4xl font-bold text-gray-900 mb-6">About Ìròrùn</h1>
+                                <p className="text-xl text-gray-700 mb-4">
+                                    "Ìròrùn" means "Ease" in Yoruba. We make it easy for you to discover trusted local businesses and products in Ogbomoso and for businesses to manage their visibility and connect with customers.
+                                </p>
+                                <p className="text-lg text-gray-600 mb-6">
+                                    Our mission is to bridge the gap between local businesses and customers through a warm, modern, and user-friendly platform that promotes trust and community growth.
+                                </p>
+                                <button onClick={() => setCurrentView('landing')} className="btn-primary text-white px-8 py-3 rounded-xl font-semibold">
+                                    Back to Home
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+        
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
